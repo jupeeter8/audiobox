@@ -5,14 +5,25 @@
     import Map from '$lib/components/Map.svelte';
     import Walkman from '$lib/components/Walkman.svelte'
 
-    let currentLoc = 0
+    let currentLoc = $state(0)
     let audioPlayer: any;
     let path = $state(`/records/${data[0].fileName}`)
     let marker = $state(data[0].loc)
     let inMapAnimation = $state(false)
     let audioPlaying = false
 
-    function OnSelect(idx: number) {
+    function OnSelect(idx: number, icon: string) {
+        if (icon == "down") {
+            idx += 1
+            if (idx >= data.length) {
+                idx = 0
+            }
+        } else if (icon == "up") {
+            idx -= 1
+            if (idx < 0) {
+                idx = data.length - 1
+            }
+        }
         if (currentLoc != idx) {
             currentLoc = idx
             path = `/records/${data[idx].fileName}`
@@ -42,7 +53,7 @@
             <!-- </SoundCard> -->
 
         <!-- </nav> -->
-         <Walkman items={data}></Walkman>
+         <Walkman items={data} {OnSelect} {currentLoc}></Walkman>
 </div>
 <Map marker={marker} bind:inMapAnimation={inMapAnimation}></Map>
 

@@ -1,40 +1,35 @@
 <script lang="ts">
+    import WalkmanBtn from '$lib/components/WalkmanBtn.svelte'
     type soundMeta = {
         title: string
         loc: Array<number>
         desc: string
         time: string
     }
-	let { items }: { items: soundMeta[] } = $props();
+	let { items, OnSelect, currentLoc }: { items: soundMeta[], OnSelect: (idx: number, icon: string) => void, currentLoc: number } = $props();
+
+
 </script>
 <div class="walkman relative w-full h-60 -top-20 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
+  <div class="absolute left-88 top-25 z-99 flex flex-col gap-1">
+    <WalkmanBtn icon="up" {OnSelect} {currentLoc}/>
+    <!-- <WalkmanBtn icon="play" /> -->
+    <WalkmanBtn icon="down" {OnSelect} {currentLoc}/>
+  </div>
   <div class="walkman-right-side"></div>
   <div class="walkman-shadow-line"></div>
   <div class="sony">SONY</div>
   <div class="walkman-window">
     <div class="walkman-window-dots"></div>
     <div class="walkman-window-inner-window">
-        <ol class="list-none font-disp font-semibold text-xs [font-variation-settings:'ROND'_0]">
+        <ul class="list-none pl-0 font-disp font-semibold text-xs [font-variation-settings:'ROND'_0]">
         {#each items as item, idx}
-                <li class="relative left-2">
+                <li class={["relative pl-5", idx == currentLoc && "text-white" ]}>
+                    <div class={["absolute h-4 inset-x-0 top-px -z-50", idx == currentLoc && "bg-[#5086a6]"]}></div>
                     <p class="mt-0.5">{item.title}</p>
                 </li>
         {/each}
-        </ol>
-    </div>
-    <div class="walkman-window-cassette">
-      <div class="walkman-window-cassette-box"> 
-        <div class="walkman-window-cassette-center">
-          <div class="walkman-window-cassette-center-inner">
-            <div class="walkman-window-cassette-center-inner-lines"></div>
-            <div class="walkman-window-cassette-center-inner-lines"></div>
-            <div class="walkman-window-cassette-center-inner-lines"></div>
-            <div class="walkman-window-cassette-center-inner-black"></div>
-            <div class="walkman-window-cassette-center-inner-black left-top"></div>
-            <div class="walkman-window-cassette-center-inner-black right-top"></div>
-          </div>
-        </div>
-      </div>
+        </ul>
     </div>
     <div class="walkman-window-frame"> </div>
   </div>
@@ -124,9 +119,9 @@
 }
  .walkman-window-inner-window {
 	 position: absolute;
-	 width: 70%;
+	 width: 86%;
 	 height: 60px;
-	 left: 65px;
+	 left: 20px;
 	 top: 20px;
 	 opacity: 0.9;
 	 -webkit-border-radius: 5px;
@@ -134,119 +129,18 @@
 	 border-radius: 5px;
 	 background-color: #c7d6d8;
 	 box-shadow: 1px -2px 5px 2px #6c7d85 inset;
+     overflow: hidden;
 }
- .walkman-window-cassette {
-	 position: absolute;
-	 width: 30px;
-	 height: 30px;
-	 left: 26px;
-	 top: 33px;
-	 -webkit-border-radius: 50%;
-	 -moz-border-radius: 50%;
-	 border-radius: 50%;
-	 background-color: #73695c;
-	 box-shadow: 0px -2.5px 1px 0px #403833 inset, 2px 3px 1px 0px #9f8c79 inset;
+
+li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.25em; /* Adjust vertical alignment */
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  mask: url("/cd.svg") no-repeat center / contain;
+  -webkit-mask: url("/cd.svg") no-repeat center / contain;
 }
- .walkman-window-cassette .walkman-window-cassette-box {
-	 width: 30px;
-	 height: 30px;
-	 left: 26px;
-	 top: 20px;
-	 -webkit-border-radius: 50%;
-	 -moz-border-radius: 50%;
-	 border-radius: 50%;
-	 background-color: transparent;
-	 transform-origin: center;
-	 animation: playing 5s linear infinite;
-}
- .btm {
-	 top: 165px;
-}
- .walkman-window-cassette-center {
-	 position: absolute;
-	 width: 22px;
-	 height: 22px;
-	 left: 4px;
-	 top: 4px;
-	 -webkit-border-radius: 50%;
-	 -moz-border-radius: 50%;
-	 border-radius: 50%;
-	 background-color: #1f2023;
-}
- .walkman-window-cassette-center-inner {
-	 position: absolute;
-	 width: 16px;
-	 height: 16px;
-	 left: 3px;
-	 top: 3px;
-	 -webkit-border-radius: 50%;
-	 -moz-border-radius: 50%;
-	 border-radius: 50%;
-	 background-color: #2e3339;
-}
- .walkman-window-cassette-center-inner .walkman-window-cassette-center-inner-lines:nth-child(1) {
-	 transform: rotate(120deg);
-}
- .walkman-window-cassette-center-inner .walkman-window-cassette-center-inner-lines:nth-child(2) {
-	 transform: rotate(240deg);
-}
- .walkman-window-cassette-center-inner .walkman-window-cassette-center-inner-lines:nth-child(3) {
-	 transform: rotate(360deg);
-}
- .walkman-window-cassette-center-inner-lines {
-	 position: absolute;
-	 width: 7px;
-	 height: 2px;
-	 left: 9px;
-	 top: 7px;
-	 background-color: #a0b6bf;
-	 transform-origin: left;
-}
- .walkman-window-cassette-center-inner-black {
-	 position: absolute;
-	 width: 8px;
-	 height: 4px;
-	 left: 12px;
-	 top: 6px;
-	 margin-top: 5px;
-	 -webkit-border-radius: 50%;
-	 -moz-border-radius: 50%;
-	 border-radius: 50%;
-	 background-color: #363e3e;
-	 transform-origin: left;
-	 transform: rotate(45deg);
-}
- .right-top {
-	 width: 12px;
-	 left: 10px;
-	 top: -1px;
-	 transform: rotate(-45deg);
-}
- .left-top {
-	 width: 12px;
-	 left: 5px;
-	 top: 0px;
-	 transform: rotate(180deg);
-}
- @-moz-keyframes playing {
-	 100% {
-		 transform: rotate(360deg);
-	}
-}
- @-webkit-keyframes playing {
-	 100% {
-		 transform: rotate(360deg);
-	}
-}
- @-o-keyframes playing {
-	 100% {
-		 transform: rotate(360deg);
-	}
-}
- @keyframes playing {
-	 100% {
-		 transform: rotate(360deg);
-	}
-}
- 
 </style>
