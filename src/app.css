@@ -1,9 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-    /* --font-sans: "Yuyu Short", monospace; */
-    /* --font-sans: "Reenie Beanie", monospace; */
     --font-title: "Pompiere", monospace;
-    --font-sans: "PT Sans Narrow", sans-serif;
     --font-disp: "Doto", sans-serif;
+    --font-logo: "Eczar", serif;
 }

@@ -54,7 +54,7 @@
 <div class="walkman relative w-[390px]  lg:w-[570px] h-60 -top-20 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
   <div class="walkman-right-side"></div>
   <div class="walkman-shadow-line"></div>
-  <div class="sony">SONY</div>
+  <div class="sony font-logo">SONY</div>
   <div class="walkman-window">
     <div class="walkman-window-dots"></div>
     <div class="walkman-window-inner-window" bind:this={scroller}>
@@ -71,12 +71,11 @@
   </div>
   <div class="absolute left-86 top-26 lg:left-125 z-99 flex flex-col gap-1">
     <WalkmanBtn icon="up" {OnSelect} {currentLoc}/>
-    <WalkmanBtn icon="play" />
+    <WalkmanBtn icon="play" {OnSelect} {currentLoc}/>
     <WalkmanBtn icon="down" {OnSelect} {currentLoc}/>
   </div>
 </div> 
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Eczar:wght@600&display=swap");
  .walkman {
 	 box-shadow: 0 -3px 2px -0.5px #6d90b6 inset, 3px 0 5px 2px #6a88ac inset, 0 4.5px 3px #a6d3f9 inset, 0 30px 20px -5px rgba(0,0,0,0.1), 0 65px 50px -10px rgba(0,0,0,0.05);
 }
@@ -93,7 +92,6 @@
 	 box-shadow: -2.5px -3px 4px 2px #a4bad8 inset, 0 3px 1px #d9dcf1 inset;
 }
  .sony {
-	 font-family: 'Eczar', serif;
 	 font-size: 30px;
 	 letter-spacing: 3px;
 	 transform: scale(1.2, 0.8);
