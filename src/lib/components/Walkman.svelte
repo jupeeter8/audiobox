@@ -8,23 +8,59 @@
     }
 	let { items, OnSelect, currentLoc }: { items: soundMeta[], OnSelect: (idx: number, icon: string) => void, currentLoc: number } = $props();
 
+    const ROW_HEIGHT = 20
+    const VISIBLE_ROWS = 3
+    let scroller: HTMLElement
+    function scroll(rowTop, rowBottom, viewBottom) {
 
+        if (rowTop < scroller.scrollTop) {
+            scroller.scrollTo({ top: rowTop, behavior: 'smooth' })
+        } else if (rowBottom > viewBottom) {
+            scroller.scrollTo({ top: rowBottom - VISIBLE_ROWS * ROW_HEIGHT, behavior: 'smooth' })
+        }
+    }
+
+    $effect(() => {
+        if (!scroller) return
+        const rowTop = currentLoc * ROW_HEIGHT
+        const rowBottom = rowTop + ROW_HEIGHT
+        const viewBottom = scroller.scrollTop + VISIBLE_ROWS * ROW_HEIGHT
+        scroll(rowTop, rowBottom, viewBottom)
+    })
+
+    // Trackpad / mouse wheel -> step the selection one row at a time
+    const WHEEL_THRESHOLD = 70 // accumulated deltaY needed for one step
+    const WHEEL_COOLDOWN = 120 // ms to ignore events after a step (absorbs momentum)
+    let wheelAcc = 0
+    let lastStep = 0
+
+    $effect(() => {
+        if (!scroller) return
+        const el = scroller
+        const onWheel = (e: WheelEvent) => {
+            e.preventDefault() // block native scroll; movement goes through currentLoc
+            const now = performance.now()
+            if (now - lastStep < WHEEL_COOLDOWN) return
+            wheelAcc += e.deltaY
+            if (Math.abs(wheelAcc) < WHEEL_THRESHOLD) return
+            OnSelect(currentLoc, wheelAcc > 0 ? 'down' : 'up')
+            wheelAcc = 0
+            lastStep = now
+        }
+        el.addEventListener('wheel', onWheel, { passive: false })
+        return () => el.removeEventListener('wheel', onWheel)
+    })
 </script>
-<div class="walkman relative w-full h-60 -top-20 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
-  <div class="absolute left-88 top-25 z-99 flex flex-col gap-1">
-    <WalkmanBtn icon="up" {OnSelect} {currentLoc}/>
-    <!-- <WalkmanBtn icon="play" /> -->
-    <WalkmanBtn icon="down" {OnSelect} {currentLoc}/>
-  </div>
+<div class="walkman relative w-[390px]  lg:w-[570px] h-60 -top-20 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
   <div class="walkman-right-side"></div>
   <div class="walkman-shadow-line"></div>
   <div class="sony">SONY</div>
   <div class="walkman-window">
     <div class="walkman-window-dots"></div>
-    <div class="walkman-window-inner-window">
+    <div class="walkman-window-inner-window" bind:this={scroller}>
         <ul class="list-none pl-0 font-disp font-semibold text-xs [font-variation-settings:'ROND'_0]">
         {#each items as item, idx}
-                <li class={["relative pl-5", idx == currentLoc && "text-white" ]}>
+                <li class={["relative pl-5 h-5 snap-start", idx == currentLoc && "text-white" ]}>
                     <div class={["absolute h-4 inset-x-0 top-px -z-50", idx == currentLoc && "bg-[#5086a6]"]}></div>
                     <p class="mt-0.5">{item.title}</p>
                 </li>
@@ -32,6 +68,11 @@
         </ul>
     </div>
     <div class="walkman-window-frame"> </div>
+  </div>
+  <div class="absolute left-86 top-26 lg:left-125 z-99 flex flex-col gap-1">
+    <WalkmanBtn icon="up" {OnSelect} {currentLoc}/>
+    <WalkmanBtn icon="play" />
+    <WalkmanBtn icon="down" {OnSelect} {currentLoc}/>
   </div>
 </div> 
 <style>
@@ -92,6 +133,7 @@
 	 background: #0f1210;
 }
  .walkman-window-frame {
+	 pointer-events: none;
 	 position: absolute;
 	 width: 95%;
 	 height: 90%;
@@ -105,6 +147,7 @@
 	 box-shadow: 1px -2px 4px 2px #1d201e inset, 3px 0 6px 2px #262c2d inset, 0 3px 1px #6c7d85 inset;
 }
  .walkman-window-dots {
+	 pointer-events: none;
 	 position: absolute;
 	 width: 92%;
 	 height: 90%;
@@ -129,7 +172,15 @@
 	 border-radius: 5px;
 	 background-color: #c7d6d8;
 	 box-shadow: 1px -2px 5px 2px #6c7d85 inset;
-     overflow: hidden;
+     overflow-x: hidden;
+     overflow-y: auto;
+     scroll-snap-type: y mandatory;
+     overscroll-behavior: contain;
+     touch-action: pan-y;
+     scrollbar-width: none;
+}
+ .walkman-window-inner-window::-webkit-scrollbar {
+     display: none;
 }
 
 li::before {
