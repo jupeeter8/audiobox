@@ -51,7 +51,7 @@
         return () => el.removeEventListener('wheel', onWheel)
     })
 </script>
-<div class="walkman relative w-[390px]  lg:w-[570px] h-60 -top-20 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
+<div class="walkman relative w-[390px]  lg:w-[570px] h-60 -top-10 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
   <div class="walkman-right-side"></div>
   <div class="walkman-shadow-line"></div>
   <div class="sony font-logo">SONY</div>

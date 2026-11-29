@@ -7,9 +7,14 @@
 
     let { marker, inMapAnimation = $bindable() }: { marker: number[], inMapAnimation: boolean }= $props()
 
-    let map
-    let mapMarker
-    let mapContainer = 'map'
+    // Pixels reserved at the bottom (Walkman). Larger value pushes the marker higher on screen.
+    const BOTTOM_PADDING = 300
+
+    const lngLat = $derived<[number, number]>([marker[0], marker[1]])
+
+    let map: Map
+    let mapMarker: Marker
+    let mapContainer: HTMLDivElement
 
     onMount(() =>{
         map = new Map({
@@ -45,14 +50,16 @@
             zoom: 10
         });
 
-        map.setCenter(marker)
-        mapMarker = new Marker().setLngLat(marker).addTo(map);
+        map.setPadding({ bottom: BOTTOM_PADDING })
+
+        map.setCenter(lngLat)
+        mapMarker = new Marker().setLngLat(lngLat).addTo(map);
     })
 
     $effect(() => {
-        map.flyTo({center: marker, zoom: 10, speed: 2.2})
-        map.once('moveend', (e) => {
-            mapMarker.setLngLat(marker).addTo(map)
+        map.flyTo({center: lngLat, zoom: 10, speed: 2.2})
+        map.once('moveend', () => {
+            mapMarker.setLngLat(lngLat).addTo(map)
             inMapAnimation = false
         });
     })
