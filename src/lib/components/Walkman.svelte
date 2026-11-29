@@ -50,6 +50,32 @@
         el.addEventListener('wheel', onWheel, { passive: false })
         return () => el.removeEventListener('wheel', onWheel)
     })
+
+    // Touch swipe -> step the selection (finger up = down the list)
+    const TOUCH_STEP = ROW_HEIGHT
+    let touchY = 0
+
+    $effect(() => {
+        if (!scroller) return
+        const el = scroller
+        const onStart = (e: TouchEvent) => {
+            touchY = e.touches[0].clientY
+        }
+        const onMove = (e: TouchEvent) => {
+            e.preventDefault() // block native scroll; movement goes through currentLoc
+            const y = e.touches[0].clientY
+            const delta = touchY - y
+            if (Math.abs(delta) < TOUCH_STEP) return
+            OnSelect(currentLoc, delta > 0 ? 'down' : 'up')
+            touchY = y
+        }
+        el.addEventListener('touchstart', onStart, { passive: true })
+        el.addEventListener('touchmove', onMove, { passive: false })
+        return () => {
+            el.removeEventListener('touchstart', onStart)
+            el.removeEventListener('touchmove', onMove)
+        }
+    })
 </script>
 <div class="walkman relative w-[390px]  lg:w-[570px] h-60 -top-10 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
   <div class="walkman-right-side"></div>
@@ -60,7 +86,7 @@
     <div class="walkman-window-inner-window" bind:this={scroller}>
         <ul class="list-none pl-0 font-disp font-semibold text-xs [font-variation-settings:'ROND'_0]">
         {#each items as item, idx}
-                <li class={["relative pl-5 h-5 snap-start", idx == currentLoc && "text-white" ]}>
+                <li onclick={() => OnSelect(idx, 'select')} class={["relative pl-5 h-5 snap-start cursor-pointer", idx == currentLoc && "text-white" ]}>
                     <div class={["absolute h-4 inset-x-0 top-px -z-50", idx == currentLoc && "bg-[#5086a6]"]}></div>
                     <p class="mt-0.5">{item.title}</p>
                 </li>
@@ -174,7 +200,7 @@
      overflow-y: auto;
      scroll-snap-type: y mandatory;
      overscroll-behavior: contain;
-     touch-action: pan-y;
+     touch-action: none;
      scrollbar-width: none;
 }
  .walkman-window-inner-window::-webkit-scrollbar {
