@@ -9,13 +9,19 @@
     let path = $state(`/records/${data[0].fileName}`)
     let marker = $state(data[0].loc)
     let inMapAnimation = $state(false)
-    let audioPlaying = false
+    let audioPlaying = $state(false)
+    let currTime = $state(0)
+    let duration = $state(0)
 
     function OnSelect(idx: number, icon: string) {
         if (icon == "play") {
             playAudio()
+            return
         }
 
+        if (audioPlaying) {
+            return
+        }
         if (icon == "down") {
             idx += 1
             if (idx >= data.length) {
@@ -47,8 +53,8 @@
 </script>
 <div class="fixed inset-x-0 top-0 z-50 flex min-h-full w-full flex-col items-center justify-between px-2 pointer-events-none">
     <Title inMapAnimation={inMapAnimation}></Title>
-    <Walkman items={data} {OnSelect} {currentLoc}></Walkman>
+    <Walkman items={data} {OnSelect} {currentLoc} {audioPlaying} {currTime} {duration}></Walkman>
 </div>
 <Map marker={marker} bind:inMapAnimation={inMapAnimation}></Map>
 
-<audio class="hidden" bind:this={audioPlayer} src="{path}"></audio>
+<audio class="hidden" bind:this={audioPlayer} bind:currentTime={currTime} bind:duration src="{path}"></audio>

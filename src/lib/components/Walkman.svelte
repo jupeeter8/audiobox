@@ -1,17 +1,14 @@
 <script lang="ts">
     import WalkmanBtn from '$lib/components/WalkmanBtn.svelte'
-    type soundMeta = {
-        title: string
-        loc: Array<number>
-        desc: string
-        time: string
-    }
-	let { items, OnSelect, currentLoc }: { items: soundMeta[], OnSelect: (idx: number, icon: string) => void, currentLoc: number } = $props();
+    import PlayScreen from './PlayScreen.svelte';
+    import RcdList from './RcdList.svelte';
+ 
+	let { items, OnSelect, currentLoc, audioPlaying, currTime, duration }: { items: soundMeta[], OnSelect: (idx: number, icon: string) => void, currentLoc: number, audioPlaying: boolean, currTime: number, duration: number } = $props();
 
     const ROW_HEIGHT = 20
     const VISIBLE_ROWS = 3
     let scroller: HTMLElement
-    function scroll(rowTop, rowBottom, viewBottom) {
+    function scroll(rowTop: number, rowBottom: number, viewBottom: number) {
 
         if (rowTop < scroller.scrollTop) {
             scroller.scrollTo({ top: rowTop, behavior: 'smooth' })
@@ -77,7 +74,7 @@
         }
     })
 </script>
-<div class="walkman relative w-[390px]  lg:w-[570px] h-60 -top-10 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
+<div class="walkman relative w-97.5  lg:w-142.5 h-60 -top-10 rounded-[5px] bg-[linear-gradient(#497496,#44607b)] pointer-events-auto">
   <div class="walkman-right-side"></div>
   <div class="walkman-shadow-line"></div>
   <div class="sony font-logo">SONY</div>
@@ -85,12 +82,13 @@
     <div class="walkman-window-dots"></div>
     <div class="walkman-window-inner-window" bind:this={scroller}>
         <ul class="list-none pl-0 font-disp font-semibold text-xs [font-variation-settings:'ROND'_0]">
-        {#each items as item, idx}
-                <li onclick={() => OnSelect(idx, 'select')} class={["relative pl-5 h-5 snap-start cursor-pointer", idx == currentLoc && "text-white" ]}>
-                    <div class={["absolute h-4 inset-x-0 top-px -z-50", idx == currentLoc && "bg-[#5086a6]"]}></div>
-                    <p class="mt-0.5">{item.title}</p>
-                </li>
-        {/each}
+            {#if audioPlaying}
+                <PlayScreen {items} {currentLoc} {currTime} {duration}></PlayScreen>
+            {:else}
+                {#each items as item, idx}
+                        <RcdList {idx} {currentLoc} {OnSelect} title={item.title}/>
+                {/each}
+            {/if}
         </ul>
     </div>
     <div class="walkman-window-frame"> </div>
@@ -207,15 +205,4 @@
      display: none;
 }
 
-li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.25em; /* Adjust vertical alignment */
-  width: 1em;
-  height: 1em;
-  background-color: currentColor;
-  mask: url("/cd.svg") no-repeat center / contain;
-  -webkit-mask: url("/cd.svg") no-repeat center / contain;
-}
 </style>

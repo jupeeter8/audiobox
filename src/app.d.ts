@@ -8,6 +8,14 @@ declare global {
 		// interface PageState {}
 		// interface Platform {}
 	}
+
+	type soundMeta = {
+		title: string;
+		loc: Array<number>;
+		desc: string;
+		time: string;
+        fileName: string
+	};
 }
 
 export {};
