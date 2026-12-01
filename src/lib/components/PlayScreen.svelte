@@ -2,42 +2,39 @@
 	import RcdList from './RcdList.svelte';
 	let { items, currentLoc, currTime, duration }: { items: soundMeta[]; currentLoc: number; currTime: number; duration: number } = $props();
 
-	const fmt = (s: number) => {
+	const progress = $derived(duration > 0 ? Math.min(currTime / duration, 1) : 0);
+
+	const fmt =(s: number) => {
 		if (!Number.isFinite(s)) return '0:00';
 		return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 	};
-	let idx = currentLoc;
-	const path = `/records/${items[currentLoc].fileName}`;
-
-	function getAudioDuration(url) {
-		return new Promise((resolve, reject) => {
-			const audio = new Audio();
-			audio.src = url;
-
-			audio.addEventListener('loadedmetadata', () => {
-				resolve(audio.duration); // Returns length in seconds
-			});
-
-			audio.addEventListener('error', (err) => {
-				reject(err);
-			});
-		});
-	}
-
-	// Usage
-	getAudioDuration(path).then((duration) => {
-		console.log(`Duration: ${duration} seconds`);
-	});
 </script>
 
 <RcdList
-	{idx}
+	idx={currentLoc}
 	{currentLoc}
-	OnSelect={(idx, icon) => {}}
+	OnSelect={() => {}}
 	spinning={true}
 	title={items[currentLoc].title}
 />
 
-<div>
-<p>{fmt(currTime)} / {fmt(duration)}</p>
+<div class="flex h-10 items-center gap-2 px-5">
+	<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax={duration || 0} aria-valuenow={currTime}>
+		<div class="fill" style:width="{progress * 100}%"></div>
+	</div>
+	<span class="text-[10px] leading-none tabular-nums">{fmt(currTime)}</span>
 </div>
+
+<style>
+	.bar {
+		flex: 1;
+		height: 3px;
+		/* faint pixel track */
+		background: repeating-linear-gradient(90deg, #8fa3a8 0 3px, transparent 3px 4px);
+	}
+	.fill {
+		height: 100%;
+		/* solid pixel blocks */
+		background: repeating-linear-gradient(90deg, #2a4b64 0 3px, transparent 3px 4px);
+	}
+</style>
